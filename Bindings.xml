@@ -1,0 +1,5 @@
+<Bindings>
+  <Binding name="SIMPLESEARCH_TOGGLE" category="Simple Search">
+    SimpleSearch:Toggle()
+  </Binding>
+</Bindings>

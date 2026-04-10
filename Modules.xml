@@ -1,0 +1,9 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Script file="Modules/Bags.lua"/>
+    <Script file="Modules/Commands.lua"/>
+    <Script file="Modules/Mounts.lua"/>
+    <Script file="Modules/Options.lua"/>
+    <Script file="Modules/Pets.lua"/>
+    <Script file="Modules/Teleports.lua"/>
+    <Script file="Modules/Toys.lua"/>
+</Ui>
