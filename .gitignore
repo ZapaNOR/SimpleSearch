@@ -1,2 +1,3 @@
 /.release/*.zip
 /.release/SimpleSearch
+.pkgmeta.pkgmeta
