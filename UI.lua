@@ -689,7 +689,7 @@ function ns:CreateUI()
         end
 
         if self.SetPropagateKeyboardInput then
-            self:SetPropagateKeyboardInput(IsControlKeyDown() or IsAltKeyDown())
+            self:SetPropagateKeyboardInput(false)
         end
     end)
 

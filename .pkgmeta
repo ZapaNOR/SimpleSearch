@@ -1,0 +1,17 @@
+package-as: SimpleSearch
+enable-nolib-creation: no
+
+# Fill these in after creating the project pages.
+wago-id: Q6aR0gKW
+curse-id: 1510338
+
+ignore:
+    - .env.example
+    - README.md
+    - CHANGELOG.md
+    - .git/
+    - .github/
+    - .vscode/
+    - .release/
+    - .pkgmeta
+    - update_modules_manifest.sh

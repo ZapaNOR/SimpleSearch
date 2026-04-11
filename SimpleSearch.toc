@@ -6,9 +6,8 @@
 ## Version: 1.0.0
 ## Category-enUS:  |cFF9CDF95Zapa|r Development
 ## SavedVariables: SimpleSearchDB
-# Fill these in after creating the project pages.
-# ## X-Wago-ID: your-wago-id
-# ## X-Curse-Project-ID: your-curse-project-id
+## X-Wago-ID: Q6aR0gKW
+## X-Curse-Project-ID: 1510338
 
 Core.lua
 UI.lua
