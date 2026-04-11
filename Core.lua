@@ -3,11 +3,14 @@ local addonName, ns = ...
 _G.SimpleSearch = ns
 _G.BINDING_NAME_SIMPLESEARCH_TOGGLE = "Toggle Simple Search"
 
+ns.API_VERSION = 1
 ns.modules = {}
 ns.modulePrefixes = {}
 ns.maxResults = 8
 ns.currentQuery = ""
 ns.favoriteWarmupPending = false
+ns.isReady = false
+ns.initializedModules = {}
 
 local eventFrame = CreateFrame("Frame")
 
@@ -39,16 +42,91 @@ local function getAddonVersion()
     return "unknown"
 end
 
+local function failRegistration(message)
+    printMessage(message)
+    return false, message
+end
+
+local function normalizePrefixes(api, prefixes)
+    local normalizedPrefixes = {}
+    local seenPrefixes = {}
+
+    for _, prefix in ipairs(prefixes or {}) do
+        local normalizedPrefix = api:NormalizeText(prefix)
+        if normalizedPrefix ~= "" and not seenPrefixes[normalizedPrefix] then
+            normalizedPrefixes[#normalizedPrefixes + 1] = normalizedPrefix
+            seenPrefixes[normalizedPrefix] = true
+        end
+    end
+
+    return normalizedPrefixes
+end
+
+function ns:InitializeModule(module)
+    if not module or not module.id or self.initializedModules[module.id] then
+        return
+    end
+
+    if module.OnInitialize then
+        module:OnInitialize()
+    end
+
+    self.initializedModules[module.id] = true
+end
+
 function ns:RegisterModule(module)
-    if not module or not module.id then
-        error(addonName .. ": module registrations need an id")
+    if type(module) ~= "table" then
+        return failRegistration("Module registration requires a table.")
+    end
+
+    if type(module.id) ~= "string" or module.id == "" then
+        return failRegistration("Module registration requires a non-empty string id.")
+    end
+
+    if type(module.label) ~= "string" or module.label == "" then
+        return failRegistration(string.format("Module '%s' is missing a label.", module.id))
+    end
+
+    if type(module.Search) ~= "function" then
+        return failRegistration(string.format("Module '%s' is missing a Search(query, limit) function.", module.id))
+    end
+
+    local existingModule = self.modules[module.id]
+    if existingModule and existingModule ~= module then
+        return failRegistration(string.format("Module id '%s' is already registered.", module.id))
+    elseif existingModule == module then
+        if self.isReady then
+            self:InitializeModule(module)
+        end
+        return true
+    end
+
+    local normalizedPrefixes = normalizePrefixes(self, module.prefixes)
+    for _, normalizedPrefix in ipairs(normalizedPrefixes) do
+        local existingPrefixModule = self.modulePrefixes[normalizedPrefix]
+        if existingPrefixModule and existingPrefixModule ~= module then
+            return failRegistration(string.format(
+                "Prefix '%s:' for module '%s' is already registered by module '%s'.",
+                normalizedPrefix,
+                module.id,
+                existingPrefixModule.id or "unknown"
+            ))
+        end
     end
 
     self.modules[module.id] = module
+    module._simpleSearchNormalizedPrefixes = normalizedPrefixes
 
-    for _, prefix in ipairs(module.prefixes or {}) do
-        self.modulePrefixes[self:NormalizeText(prefix)] = module
+    for _, normalizedPrefix in ipairs(normalizedPrefixes) do
+        self.modulePrefixes[normalizedPrefix] = module
     end
+
+    if self.isReady then
+        self:InitializeModule(module)
+        self:RefreshActiveSearch()
+    end
+
+    return true
 end
 
 function ns:NormalizeText(text)
@@ -455,6 +533,10 @@ function ns:Toggle()
     self.ui:Toggle()
 end
 
+function ns:IsReady()
+    return self.isReady
+end
+
 function ns:Close()
     if self.ui then
         self.ui:HideSpotlight()
@@ -466,11 +548,10 @@ function ns:PLAYER_LOGIN()
     self:CreateUI()
     self:EnsureDefaultBinding()
     self:MaybePrintLoginHelp()
+    self.isReady = true
 
     for _, module in pairs(self.modules) do
-        if module.OnInitialize then
-            module:OnInitialize()
-        end
+        self:InitializeModule(module)
     end
 
     self:WarmFavoriteModules()

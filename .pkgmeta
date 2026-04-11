@@ -14,4 +14,3 @@ ignore:
     - .vscode/
     - .release/
     - .pkgmeta
-    - update_modules_manifest.sh
